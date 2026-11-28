@@ -16,7 +16,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - run: 'echo "Test: running tests"'
+       - run: 'echo "Test: running tests" && exit 1'
 
   build:
     runs-on: ubuntu-latest
