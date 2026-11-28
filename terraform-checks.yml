@@ -1,0 +1,40 @@
+name: GA-03 Terraform checks
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  fmt:
+    run_on: ubuntu-latest
+    steps:
+      - name: Download my code
+        uses: actions/checkout@v4
+      - name: Install Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.15.8"
+      - name: Check formatting
+        run: terraform fmt -check -recursive
+  
+  validate:
+    run_on: ubuntu-latest
+    needs: fmt
+    defaults:
+      run: 
+        working-directory: stacks/app
+    steps:
+      - name: Download my code
+        uses: actions/checkout@v4
+      - name: Install Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.15.8"
+      - name: Init (without backend)
+        run: terraform init -backend=false -input=false
+      - name: Validate
+        run: terraform validate
