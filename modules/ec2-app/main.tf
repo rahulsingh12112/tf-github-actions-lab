@@ -30,5 +30,7 @@ resource "aws_instance" "this" {
 
   tags = {
     Name = var.name
+    Team = "devops"
   }
+
 }
