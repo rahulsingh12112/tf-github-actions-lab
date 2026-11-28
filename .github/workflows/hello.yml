@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download my code
-        run: actions/checkout@v4
+        uses: actions/checkout@v4
       - name: say Hello
         run: echo "Hello World!!"
       - name: Show files
