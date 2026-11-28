@@ -11,21 +11,21 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "Lint: checking code style"
+      - run: 'echo "Lint: checking code style"'
 
   test:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "Test: running tests"
+      - run: 'echo "Test: running tests"'
 
   build:
     runs-on: ubuntu-latest
     needs: [lint, test]
     steps:
-      - run: echo "Build: making the package"
+      - run: 'echo "Build: making the package"'
 
   deploy:
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - run: echo "Deploy: releasing"
+      - run: 'echo "Deploy: releasing"'
