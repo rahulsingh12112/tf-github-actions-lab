@@ -1,0 +1,25 @@
+name: GA-06 AWS login (OIDC)
+on:
+  workflow_dispatch:
+
+
+  
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  whoami:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Login to AWS with OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: gh-${{ github.run_id }}
+      
+      - name: Who am I
+        run: aws sts get-caller-identity
+
+        
