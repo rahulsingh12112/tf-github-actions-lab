@@ -34,7 +34,7 @@ jobs:
         uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: "1.15.8"
-      - name: Init (without backend)
+      - name: Init (no backend)
         run: terraform init -backend=false -input=false
       - name: Validate
         run: terraform validate
