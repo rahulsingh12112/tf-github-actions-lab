@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   fmt:
-    run_on: ubuntu-latest
+    runs_on: ubuntu-latest
     steps:
       - name: Download my code
         uses: actions/checkout@v4
@@ -22,7 +22,7 @@ jobs:
         run: terraform fmt -check -recursive
   
   validate:
-    run_on: ubuntu-latest
+    runs_on: ubuntu-latest
     needs: fmt
     defaults:
       run: 
