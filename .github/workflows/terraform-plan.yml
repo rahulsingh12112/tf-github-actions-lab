@@ -52,3 +52,5 @@ jobs:
             terraform show -no-color tfplan
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Try to apply (should fail)
+        run: terraform apply -input=false -auto-approve tfplan
