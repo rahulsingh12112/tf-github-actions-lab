@@ -10,11 +10,16 @@ resource "aws_security_group" "this" {
 
 resource "aws_vpc_security_group_egress_rule" "all_out" {
   security_group_id = aws_security_group.this.id
+  description       = "Allow all outbound traffic"
   ip_protocol       = "-1"
   cidr_ipv4         = "0.0.0.0/0"
 }
 
+
 resource "aws_instance" "this" {
+  #checkov:skip=CKV_AWS_126:Detailed monitoring costs extra; not needed for this lab
+  #checkov:skip=CKV_AWS_135:t3 instances are EBS-optimized by default
+  #checkov:skip=CKV2_AWS_41:No AWS access needed yet; instance profile is added in the SSM lab
   ami                         = data.aws_ssm_parameter.al2023.value
   instance_type               = var.instance_type
   vpc_security_group_ids      = [aws_security_group.this.id]

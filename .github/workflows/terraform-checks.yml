@@ -45,10 +45,27 @@ jobs:
         with:
           terraform_version: ${{ vars.TF_VERSION }}
       - run: terraform fmt -check -recursive
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
+      - name: Install tflint
+        uses: terraform-linters/setup-tflint@90f302c255ef959cbfb4bd10581afecdb7ece3e6 # v4
+
+      - name: Init tflint plugins
+        run: tflint --init
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Run tflint
+        run: tflint --recursive --config "$GITHUB_WORKSPACE/.tflint.hcl" --format compact
   validate:
     runs-on: ubuntu-latest
-    needs: fmt
+    needs: [fmt, lint, security-scan]
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
@@ -60,3 +77,16 @@ jobs:
       - name: Validate
         working-directory: ${{ env.STACK }}
         run: terraform validate
+  security-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Install checkov
+        run: pipx install "checkov==3.3.29"
+
+      - name: Run checkov
+        run: checkov -d . --framework terraform --compact --quiet
