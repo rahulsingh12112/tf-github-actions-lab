@@ -51,6 +51,7 @@ jobs:
         run: |
           set +e
           terraform plan -input=false -no-color -out=tfplan -detailed-exitcode
+          code=$?
           set -e
           if ["$code" -eq 1]; then exit 1; fi
           if [ "$code" -eq 2 ]; then
