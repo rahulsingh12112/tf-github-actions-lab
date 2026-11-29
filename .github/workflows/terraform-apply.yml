@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: erraform-stacks-app
+  group: terraform-stacks-app
   cancel-in-progress: false
 
 env:
