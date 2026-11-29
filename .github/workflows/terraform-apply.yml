@@ -1,0 +1,113 @@
+name: GA-09 Terraform apply
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "modules/**"
+      - "stacks/**"
+      - ".github/workflows/terraform-apply.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: erraform-stacks-app
+  cancel-in-progress: false
+
+env:
+  STACK: stacks/app
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      has_changes: ${{ steps.plan.outputs.has_changes }}
+    defaults:
+      run:
+        working-directory: ${{ env.STACK }}
+    
+    steps:
+      - uses: actions/checkout@v4
+      - uses:  hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ vars.TF_VERSION }}
+          terraform_wrapper: false
+      - name: Login to AWS (plan role)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: gh-plan-${{ github.run_id }}
+      - name: Init
+        run: terraform init -input=false
+      - name: plan
+        id: plan
+        run: |
+          set +e
+          terraform plan -input=false -no-color -out=tfplan -detailed-exitcode
+          set -e
+          if ["$code" -eq 1]; then exit 1; fi
+          if [ "$code" -eq 2 ]; then
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Show plan in the run summary
+        run: |
+          {
+            echo "## Plan to apply: ${STACK}"
+            echo '```'
+            terraform show -no-color tfplan
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Save the plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: tfplan-app
+          path: ${{ env.STACK }}/tfplan
+          retention-days: 1
+          if-no-files-found: error
+  apply:
+    needs: plan
+    if: needs.plan.outputs.has_changes == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      id-token: write
+      contents: read
+    defaults:
+      run:
+        working-directory: ${{ env.STACK }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ vars.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: Login to AWS (apply role)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: gh-apply-${{ github.run_id }}
+
+      - name: Get the same plan
+        uses: actions/download-artifact@v4
+        with:
+          name: tfplan-app
+          path: ${{ env.STACK }}
+
+      - name: Init
+        run: terraform init -input=false
+
+      - name: Apply the exact plan
+        run: terraform apply -input=false -no-color tfplan
