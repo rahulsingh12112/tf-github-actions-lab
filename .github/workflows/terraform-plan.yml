@@ -47,7 +47,7 @@ jobs:
       - name: Show plan in the run summary
         run: |
           {
-            echo "## Terraform plan: ${STACK}"
+            echo "### Terraform plan: ${STACK}"
             echo '```'
             terraform show -no-color tfplan
             echo '```'
